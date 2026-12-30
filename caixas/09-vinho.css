@@ -1,0 +1,56 @@
+/* Vinho
+   Fundo vinho, letra clássica cor de creme.
+   Holyrics no OBS: view/text2, fonte do navegador 1300 x 200. */
+
+/* Fundo transparente; anula o fundo preto do arquivo original do Holyrics */
+#display {
+  background: transparent !important;
+}
+#display span {
+  background: none;
+  box-shadow: none;
+}
+#display .image-custom {
+  display: none;
+}
+#visible, #invisible {
+  display: flow-root;
+}
+
+/* Texto: versículo, música e textos */
+#display .bible_slide, #display .music_slide, #display .text_slide {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  margin: 18px 24px;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #fdf3e1;
+}
+
+/* Caixa: a altura acompanha o texto; sem texto, nada é desenhado */
+#display .bible_slide::before, #display .music_slide::before, #display .text_slide::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -24px;
+  right: -24px;
+  top: calc(-1 * min(18px, 100%));
+  bottom: calc(-1 * min(18px, 100%));
+  background: linear-gradient(180deg, rgba(110, 20, 40, 0.95), rgba(70, 10, 28, 0.95));
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  clip-path: inset(calc(-1 * min(40px, 100%)));
+}
+
+/* Referência do versículo, em etiqueta acima da caixa */
+#display span.header.bible-header-custom {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 6px 18px;
+  background: #fdf3e1;
+  color: #6e1428;
+  font-weight: bold;
+  line-height: 1.2;
+  border-radius: 6px 6px 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+}

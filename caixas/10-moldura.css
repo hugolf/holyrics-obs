@@ -1,0 +1,61 @@
+/* Moldura
+   Fundo escuro com moldura branca fina.
+   Holyrics no OBS: view/text2, fonte do navegador 1300 x 200. */
+
+/* Fundo transparente; anula o fundo preto do arquivo original do Holyrics */
+#display {
+  background: transparent !important;
+}
+#display span {
+  background: none;
+  box-shadow: none;
+}
+#display .image-custom {
+  display: none;
+}
+#visible, #invisible {
+  display: flow-root;
+}
+
+/* Texto: versículo, música e textos */
+#display .bible_slide, #display .music_slide, #display .text_slide {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  margin: 18px 24px;
+  color: #ffffff;
+}
+
+/* Caixa: a altura acompanha o texto; sem texto, nada é desenhado */
+#display .bible_slide::before, #display .music_slide::before, #display .text_slide::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -24px;
+  right: -24px;
+  top: calc(-1 * min(18px, 100%));
+  bottom: calc(-1 * min(18px, 100%));
+  background: rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, 0.45), inset 0 0 0 7px rgba(255, 255, 255, 0.9);
+  clip-path: inset(calc(-1 * min(40px, 100%)));
+}
+
+/* Referência do versículo, dentro da caixa */
+#display span.header.bible-header-custom {
+  display: block !important;
+  position: relative;
+  z-index: 1;
+  margin: 0 !important;
+  padding: 14px 24px 0;
+  color: #ffffff;
+  font-weight: bold;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#display .header + .bible_slide {
+  margin-top: 4px;
+}
+#display .header + .bible_slide::before {
+  top: calc(-0.91em - 18px);
+}

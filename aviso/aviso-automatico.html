@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- Aviso automático do Holyrics para o OBS.
+     Mostra a imagem inteira, em pé, deitada ou quadrada, no maior tamanho que couber na fonte. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aviso automático</title>
+<style>
+  :root {
+    --margem: 20px;            /* espaço para a sombra */
+    --borda: 5px solid #fff;
+    --cantos: 22px;
+  }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: transparent; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas {
+    display: block;
+    box-sizing: border-box;
+    border: var(--borda);
+    border-radius: var(--cantos);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  canvas.visivel { opacity: 1; transform: none; transition: opacity 0.5s, transform 0.5s; }
+</style>
+</head>
+<body>
+<canvas id="aviso"></canvas>
+<script>
+// Endereço do Holyrics Plugin. Se o Holyrics estiver em outro computador, troque pelo IP dele.
+const HOLYRICS = 'http://127.0.0.1:4747';
+const SAIDA = 2;         // 2 = HTML 3 (view/text3)
+const INTERVALO = 300;   // ms entre consultas
+const PRETO = 24;        // até este brilho (0 a 255) a faixa conta como preta
+
+const tela = document.getElementById('aviso');
+let idAtual = '';
+let falhas = 0;
+
+function esconder() {
+  tela.classList.remove('visivel');
+  idAtual = '';
+}
+
+// Conta quantas linhas ou colunas pretas existem a partir de cada borda.
+function faixa(total, ePreta) {
+  let a = 0, b = 0;
+  while (a < total / 2 && ePreta(a)) a++;
+  while (b < total / 2 && ePreta(total - 1 - b)) b++;
+  return Math.min(a, b);   // o Holyrics centraliza: a faixa é igual dos dois lados
+}
+
+function recorte(img) {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0);
+  const p = g.getImageData(0, 0, w, h).data;
+  const preto = (x, y) => {
+    const i = (y * w + x) * 4;
+    return p[i] <= PRETO && p[i + 1] <= PRETO && p[i + 2] <= PRETO;
+  };
+  const coluna = x => { for (let y = 0; y < h; y += 2) if (!preto(x, y)) return false; return true; };
+  const linha = y => { for (let x = 0; x < w; x += 2) if (!preto(x, y)) return false; return true; };
+  let x = faixa(w, coluna), y = faixa(h, linha);
+  if (x >= w / 2 - 1 || y >= h / 2 - 1) x = y = 0;    // imagem toda preta
+  if (x / w >= y / h) y = 0; else x = 0;              // só existe faixa em um sentido
+  if (x) x += 2;                                      // tira o resíduo da compressão
+  if (y) y += 2;
+  return { x, y, w: w - 2 * x, h: h - 2 * y };
+}
+
+function encaixar() {
+  if (!tela.width) return;
+  const m = 2 * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--margem'));
+  const e = Math.min((innerWidth - m) / tela.width, (innerHeight - m) / tela.height);
+  tela.style.width = Math.round(tela.width * e) + 'px';
+  tela.style.height = Math.round(tela.height * e) + 'px';
+}
+
+async function mostrar(dados) {
+  const base64 = dados.img64.split("'")[0];          // o Holyrics junta o nome do arquivo no fim
+  const img = new Image();
+  img.src = 'data:image/' + (dados.img_format === 'png' ? 'png' : 'jpeg') + ';base64,' + base64;
+  await img.decode();
+  const r = recorte(img);
+  tela.classList.remove('visivel');
+  tela.width = r.w; tela.height = r.h;
+  tela.getContext('2d').drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+  encaixar();
+  void tela.offsetWidth;                              // reinicia a animação de entrada
+  tela.classList.add('visivel');
+  idAtual = dados.img_id;
+}
+
+async function consultar() {
+  try {
+    const q = new URLSearchParams({ html_type: SAIDA, img_id: idAtual, _: Date.now() });
+    const r = await fetch(HOLYRICS + '/view/text.json?' + q, { signal: AbortSignal.timeout(3000) });
+    const dados = (await r.json()).map;
+    falhas = 0;
+    if (!dados.img64) esconder();
+    else if (dados.img64 !== 'equals' && dados.img_id !== idAtual) await mostrar(dados);
+  } catch (erro) {
+    if (++falhas >= 5) esconder();
+  }
+  setTimeout(consultar, INTERVALO);
+}
+
+addEventListener('resize', encaixar);
+consultar();
+</script>
+</body>
+</html>

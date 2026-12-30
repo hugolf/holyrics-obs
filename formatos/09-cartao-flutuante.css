@@ -1,0 +1,88 @@
+/* Cartão flutuante
+   Cartão branco centralizado, com a referência presa na borda.
+   Holyrics no OBS: view/text2, fonte do navegador 1920 x 1080, na posição 0,0. */
+
+/* Área onde o texto pode ficar */
+#display {
+  position: absolute;
+  left: 9vw;
+  bottom: 60px;
+  width: 82vw;
+  height: 34vh !important;
+  background: transparent !important;
+}
+#display span {
+  background: none;
+  box-shadow: none;
+}
+#display .image-custom {
+  display: none;
+}
+#visible, #invisible {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+#visible {
+  height: 100% !important;
+  padding: 0 !important;
+}
+#invisible {
+  width: 100% !important;
+}
+
+/* Texto: versículo, música e textos */
+#display .bible_slide, #display .music_slide, #display .text_slide {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  margin: 32px auto 32px;
+  padding: 0;
+  max-width: calc(100% - 120px);
+  font-size: min(1em, 50px);
+  color: #111827;
+}
+
+/* Fundo: some sozinho quando não há texto */
+#display .bible_slide::before, #display .music_slide::before, #display .text_slide::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -60px;
+  right: -60px;
+  bottom: -32px;
+  height: min(100% + 64px, 100000%);
+  background: #ffffff;
+  border-radius: 32px;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+}
+/* A cópia oculta só mede o texto; o fundo não pode entrar na conta */
+#display #invisible span::before, #display #invisible span::after {
+  display: none;
+}
+
+/* Referência do versículo */
+#display span.header.bible-header-custom {
+  position: relative;
+  z-index: 1;
+  font-weight: bold;
+  line-height: 1.3;
+  display: block !important;
+  align-self: center;
+  height: 52px;
+  margin: 0 0 -26px !important;
+  padding: 0 32px;
+  font-size: 32px !important;
+  line-height: 52px;
+  color: #ffffff;
+  background: #7c3aed;
+  border-radius: 26px;
+}
+#display .header + .bible_slide {
+  margin-top: 44px;
+}
+#display .header + .bible_slide::before {
+  height: min(100% + 76px, 100000%);
+}

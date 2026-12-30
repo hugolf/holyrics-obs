@@ -1,0 +1,41 @@
+/* Só contorno
+   Sem caixa: texto branco com contorno preto.
+   Holyrics no OBS: view/text2, fonte do navegador 1300 x 200. */
+
+/* Fundo transparente; anula o fundo preto do arquivo original do Holyrics */
+#display {
+  background: transparent !important;
+}
+#display span {
+  background: none;
+  box-shadow: none;
+}
+#display .image-custom {
+  display: none;
+}
+#visible, #invisible {
+  display: flow-root;
+}
+
+/* Texto: versículo, música e textos */
+#display .bible_slide, #display .music_slide, #display .text_slide {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  margin: 18px 24px;
+  color: #ffffff;
+  font-weight: bold;
+  -webkit-text-stroke: 4px #000000;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* Referência do versículo */
+#display span.header.bible-header-custom {
+  display: block !important;
+  margin: 0 0 -10px !important;
+  color: #fde047;
+  font-weight: bold;
+  -webkit-text-stroke: 4px #000000;
+  paint-order: stroke fill;
+}

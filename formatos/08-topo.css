@@ -1,0 +1,76 @@
+/* Faixa no topo
+   Faixa de ponta a ponta encostada na borda de cima; libera a parte de baixo.
+   Holyrics no OBS: view/text2, fonte do navegador 1920 x 1080, na posição 0,0. */
+
+/* Área onde o texto pode ficar */
+#display {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 32vh !important;
+  background: transparent !important;
+}
+#display span {
+  background: none;
+  box-shadow: none;
+}
+#display .image-custom {
+  display: none;
+}
+#visible, #invisible {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+#visible {
+  height: 100% !important;
+  padding: 0 !important;
+}
+#invisible {
+  width: 100% !important;
+}
+
+/* Texto: versículo, música e textos */
+#display .bible_slide, #display .music_slide, #display .text_slide {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  margin: 0 6vw 30px;
+  padding-top: 0;
+  font-size: min(1em, 52px);
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* Fundo: some sozinho quando não há texto */
+#display .bible_slide::before, #display .music_slide::before, #display .text_slide::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -6vw;
+  right: -6vw;
+  bottom: -110px;
+  height: min(100vh, 100000%);
+  background: linear-gradient(to top, transparent, rgba(0, 0, 0, 0.96) 120px);
+}
+/* A cópia oculta só mede o texto; o fundo não pode entrar na conta */
+#display #invisible span::before, #display #invisible span::after {
+  display: none;
+}
+
+/* Referência do versículo */
+#display span.header.bible-header-custom {
+  position: relative;
+  z-index: 1;
+  font-weight: bold;
+  line-height: 1.3;
+  display: block !important;
+  margin: 18px 0 4px !important;
+  font-size: min(0.7em, 36px) !important;
+  color: #fcd34d;
+}
+#display .music_slide, #display .text_slide {
+  top: 24px;
+}
